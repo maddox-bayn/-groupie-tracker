@@ -7,22 +7,84 @@
     <title>Groupie Tracker</title>
 </head>
 <body>
-    <h1>Groupie Tracker Artists</h1>
-    <div class="search-container">
-        <input type="text" id="search-bar" placeholder="Search artists, members, locations..." autocomplete="off">
-        <ul id="suggestions-list" class="suggestions-dropdown"></ul>
+    <div class="container">
+        <h1>Groupie Tracker</h1>
+        
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input type="text" id="search-bar" placeholder="Search artists, members, locations..." autocomplete="off">
+            <ul id="suggestions-list" class="suggestions-dropdown"></ul>
+        </div>
+
+        <!-- Filter Engine -->
+        <div class="filter-section">
+            <h2>Filter Artists</h2>
+            <form method="GET" action="/" class="filter-form">
+                <!-- Number Inputs -->
+                <div class="input-row">
+                    <input type="number" name="creationMin" placeholder="Min" 
+                        value="{{if .Criteria.CreationMin}}{{.Criteria.CreationMin}}{{end}}">
+                    <span>-</span>
+                    <input type="number" name="creationMax" placeholder="Max" 
+                        value="{{if .Criteria.CreationMax}}{{.Criteria.CreationMax}}{{end}}">
+                </div>
+                <div class="filter-group">
+                    <label>First Album Year</label>
+                    <div class="input-row">
+                        <input type="number" name="albumMin" placeholder="Min" 
+                            value="{{if .Criteria.AlbumMin}}{{.Criteria.AlbumMin}}{{end}}">
+                        <span>-</span>
+                        <input type="number" name="albumMax" placeholder="Max"
+                            value="{{if .Criteria.AlbumMax}}{{.Criteria.AlbumMax}}{{end}}">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Number of Members</label>
+                    <div class="input-row">
+                        <input type="number" name="membersMin" placeholder="Min" min="1"
+                            value="{{if .Criteria.MembersMin}}{{.Criteria.MembersMin}}{{end}}">
+                        <span>-</span>
+                        <input type="number" name="membersMax" placeholder="Max" min="1"
+                            value="{{if .Criteria.MembersMax}}{{.Criteria.MembersMax}}{{end}}">
+                    </div>
+                </div>
+
+                <div class="filter-group full-width">
+                    <label>Concert Locations</label>
+                    <!-- Checkbox Grid -->
+                    <div class="checkbox-grid">
+                        {{range .LocationOptions}}
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="locations" value="{{.}}" 
+                                {{if index $.SelectedLocs .}}checked{{end}}> 
+                            {{.}}
+                        </label>
+                        {{end}}
+                    </div>
+                </div>
+
+                <div class="filter-actions full-width">
+                    <button type="submit" class="btn-primary">Apply Filters</button>
+                    <a href="/" class="btn-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Artist Grid -->
+        <div class="grid">
+            {{range .Artists}}
+            <a href="/artist?id={{.ID}}" class="card-link">
+                <div class="card">
+                    <img src="{{.Image}}" alt="{{.Name}}">
+                    <h3>{{.Name}}</h3>
+                    <p>First Album: {{.FirstAlbum}}</p>  
+                </div>
+            </a>
+            {{end}}
+        </div>
     </div>
-    <div class="grid">
-        {{range .Artists}}
-        <a href="/artist?id={{.ID}}" class="card-link">
-            <div class="card">
-                <img src="{{.Image}}" alt="{{.Name}}">
-                <h3>{{.Name}}</h3>
-                <p>First Album: {{.FirstAlbum}}</p>  
-            </div>
-        </a>
-        {{end}}
-    </div>
+    
     <script src="/static/js/search.js"></script>
 </body>
 </html>

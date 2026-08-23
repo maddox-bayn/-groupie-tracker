@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"groupie-tracker/control_utils"
 	"groupie-tracker/data"
+	"groupie-tracker/model"
 	"log"
 	"net/http"
 	"strconv"
@@ -22,11 +23,50 @@ func HandleMain(w http.ResponseWriter, r *http.Request) {
 		RenderError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	err := RendersTemplates(w, http.StatusOK, "index.html", data.CombinedData)
+
+	q := r.URL.Query()
+	critarial := control_utils.FilterCriteria{
+		CreationMin: atoiOrZero(q.Get("creationMin")),
+		CreationMax: atoiOrZero(q.Get("creationMax")),
+		AlbumMin:    atoiOrZero(q.Get("albumMin")),
+		AlbumMax:    atoiOrZero(q.Get("albumMax")),
+		MembersMin:  atoiOrZero(q.Get("membersMin")),
+		MembersMax:  atoiOrZero(q.Get("membersMax")),
+		Locations:   q["locations"],
+	}
+
+	filtered := control_utils.FilterArtists(critarial)
+	selectedLocs := make(map[string]bool)
+    for _, loc := range critarial.Locations {
+        selectedLocs[loc] = true
+    }
+
+    // 2. Add Criteria and SelectedLocs to the struct being sent to the template
+    pageData := struct {
+        Artists         []model.Artist // Fixed the 'Atists' typo!
+        LocationOptions []string
+        Criteria        control_utils.FilterCriteria
+        SelectedLocs    map[string]bool
+    }{
+        Artists:         filtered,
+        LocationOptions: data.LocationOptions,
+        Criteria:        critarial, // Send the user's inputs back!
+        SelectedLocs:    selectedLocs,
+    }
+	err := RendersTemplates(w, http.StatusOK, "index.html", pageData)
 	if err != nil {
 		RenderError(w, http.StatusInternalServerError, "Internal Server Error")
 		return
 	}
+}
+
+// trivial helper: strconv.Atoi to atoi or return er
+func atoiOrZero(str string) int {
+	num, err := strconv.Atoi(str)
+	if err != nil {
+		return 0
+	}
+	return num
 }
 
 // HandleArtist is handler used to as response for an specific artist request.

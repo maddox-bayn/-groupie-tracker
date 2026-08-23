@@ -42,6 +42,7 @@ func main() {
 	// for easy lookup of artist before system call
 	cu.BuildArtistIndex()
 	cu.BuildSearchIndex()
+	cu.BuildLocationOptions()
 
 	// handle request for static pages using constum handler
 	http.HandleFunc("/static/", cl.HandleStatic)
